@@ -1,3 +1,0 @@
-set(BUILD_EXAMPLES OFF CACHE BOOL "Disable Raylib examples" FORCE)
-set(BUILD_GAMES    OFF CACHE BOOL "Disable Raylib example games" FORCE)
-add_git_dependency(raylib https://github.com/raysan5/raylib.git 5.5)

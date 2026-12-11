@@ -1,0 +1,682 @@
+{
+  "schema": 1,
+  "library_dir": "libraries",
+  "libraries": {
+    "glfw": {
+      "description": "Cross-platform window creation, input and OpenGL context management",
+      "homepage": "https://www.glfw.org/",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Build GLFW from source at configure time",
+          "repository": "https://github.com/glfw/glfw.git",
+          "tag": "3.4",
+          "options": {
+            "GLFW_BUILD_EXAMPLES": "OFF",
+            "GLFW_BUILD_TESTS": "OFF",
+            "GLFW_BUILD_DOCS": "OFF"
+          },
+          "after": [
+            "target_compile_options(glfw PRIVATE -w)"
+          ],
+          "links": [
+            "glfw"
+          ]
+        },
+        "local": {
+          "description": "Use an installed GLFW package with find_package(glfw3)",
+          "packages": {
+            "linux": [
+              "apt:libglfw3-dev",
+              "dnf:glfw-devel",
+              "pacman:glfw",
+              "apk:glfw-dev"
+            ],
+            "darwin": [
+              "brew:glfw"
+            ],
+            "windows": [
+              "vcpkg:glfw3",
+              "msys2:glfw"
+            ]
+          },
+          "find": [
+            "find_package(glfw3 REQUIRED)"
+          ],
+          "links": [
+            "glfw"
+          ]
+        }
+      }
+    },
+    "glm": {
+      "description": "Header-only OpenGL mathematics library",
+      "homepage": "https://github.com/g-truc/glm",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Download the GLM headers at configure time",
+          "repository": "https://github.com/g-truc/glm.git",
+          "tag": "1.0.1",
+          "options": {
+            "GLM_BUILD_TESTS": "OFF"
+          },
+          "links": [
+            "glm::glm"
+          ]
+        },
+        "local": {
+          "description": "Use an installed GLM package with find_package(glm)",
+          "packages": {
+            "linux": [
+              "apt:libglm-dev",
+              "dnf:glm-devel",
+              "pacman:glm",
+              "apk:glm"
+            ],
+            "darwin": [
+              "brew:glm"
+            ],
+            "windows": [
+              "vcpkg:glm",
+              "msys2:glm"
+            ]
+          },
+          "find": [
+            "find_package(glm REQUIRED)"
+          ],
+          "links": [
+            "glm::glm"
+          ]
+        }
+      }
+    },
+    "freetype": {
+      "description": "Font rendering library",
+      "homepage": "https://freetype.org/",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Build FreeType from source at configure time",
+          "repository": "https://github.com/freetype/freetype.git",
+          "tag": "VER-2-13-3",
+          "links": [
+            "freetype"
+          ]
+        },
+        "local": {
+          "description": "Use an installed FreeType package with find_package(Freetype)",
+          "packages": {
+            "linux": [
+              "apt:libfreetype-dev",
+              "dnf:freetype-devel",
+              "pacman:freetype2",
+              "apk:freetype-dev"
+            ],
+            "darwin": [
+              "brew:freetype"
+            ],
+            "windows": [
+              "vcpkg:freetype",
+              "msys2:freetype"
+            ]
+          },
+          "find": [
+            "find_package(Freetype REQUIRED)"
+          ],
+          "links": [
+            "Freetype::Freetype"
+          ]
+        }
+      }
+    },
+    "asio": {
+      "description": "Standalone Asio networking and asynchronous I/O",
+      "homepage": "https://think-async.com/Asio/",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Download the standalone Asio headers at configure time",
+          "repository": "https://github.com/chriskohlhoff/asio.git",
+          "tag": "asio-1-39-0",
+          "after": [
+            "add_library(asio INTERFACE)",
+            "target_include_directories(asio INTERFACE ${asio_SOURCE_DIR}/asio/include)",
+            "target_compile_definitions(asio INTERFACE ASIO_STANDALONE)",
+            "if(UNIX)",
+            "  find_package(Threads REQUIRED)",
+            "  target_link_libraries(asio INTERFACE Threads::Threads)",
+            "endif()",
+            "if(WIN32)",
+            "  target_link_libraries(asio INTERFACE ws2_32)",
+            "endif()"
+          ],
+          "links": [
+            "asio"
+          ]
+        },
+        "local": {
+          "description": "Use an installed standalone Asio package, or locate its headers",
+          "packages": {
+            "linux": [
+              "apt:libasio-dev",
+              "dnf:asio-devel",
+              "pacman:asio",
+              "apk:asio-dev"
+            ],
+            "darwin": [
+              "brew:asio"
+            ],
+            "windows": [
+              "vcpkg:asio",
+              "msys2:asio"
+            ]
+          },
+          "find": [
+            "find_package(asio QUIET)",
+            "if(TARGET asio::asio AND NOT TARGET asio)",
+            "  add_library(asio INTERFACE)",
+            "  target_link_libraries(asio INTERFACE asio::asio)",
+            "endif()",
+            "if(NOT TARGET asio)",
+            "  find_path(ASIO_INCLUDE_DIR asio.hpp)",
+            "  if(NOT ASIO_INCLUDE_DIR)",
+            "    message(FATAL_ERROR \"Asio headers not found; install libasio-dev or pass -DASIO_INCLUDE_DIR\")",
+            "  endif()",
+            "  add_library(asio INTERFACE)",
+            "  target_include_directories(asio INTERFACE ${ASIO_INCLUDE_DIR})",
+            "endif()",
+            "target_compile_definitions(asio INTERFACE ASIO_STANDALONE)",
+            "if(UNIX)",
+            "  find_package(Threads REQUIRED)",
+            "  target_link_libraries(asio INTERFACE Threads::Threads)",
+            "endif()",
+            "if(WIN32)",
+            "  target_link_libraries(asio INTERFACE ws2_32)",
+            "endif()"
+          ],
+          "links": [
+            "asio"
+          ]
+        }
+      }
+    },
+    "boost": {
+      "description": "Boost C++ libraries (header-only by default, compiled components optional)",
+      "homepage": "https://www.boost.org/",
+      "default_strategy": "local",
+      "strategies": {
+        "local": {
+          "description": "Use installed Boost headers and optional compiled components",
+          "components": true,
+          "component_prefix": "Boost::",
+          "packages": {
+            "linux": [
+              "apt:libboost-dev",
+              "dnf:boost-devel",
+              "pacman:boost",
+              "apk:boost-dev"
+            ],
+            "darwin": [
+              "brew:boost"
+            ],
+            "windows": [
+              "vcpkg:boost",
+              "msys2:boost"
+            ]
+          },
+          "find": [
+            "find_package(Boost{{components}} REQUIRED)"
+          ],
+          "links": [
+            "Boost::headers"
+          ]
+        },
+        "fetch": {
+          "description": "Build Boost from source at configure time (recursive submodules)",
+          "components": true,
+          "component_prefix": "Boost::",
+          "repository": "https://github.com/boostorg/boost.git",
+          "tag": "boost-1.92.0",
+          "cmake": [
+            "FetchContent_Declare(Boost",
+            "  GIT_REPOSITORY https://github.com/boostorg/boost.git",
+            "  GIT_TAG        {{tag}}",
+            "  GIT_SHALLOW    TRUE",
+            "  GIT_PROGRESS   TRUE",
+            "  GIT_SUBMODULES_RECURSE TRUE",
+            ")",
+            "set(BOOST_INCLUDE_LIBRARIES {{components_list}} CACHE STRING \"\" FORCE)",
+            "FetchContent_MakeAvailable(Boost)"
+          ],
+          "links": [
+            "Boost::headers"
+          ]
+        }
+      }
+    },
+    "cpptrace": {
+      "description": "Stack traces with source information",
+      "homepage": "https://github.com/jeremy-rifkin/cpptrace",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Build cpptrace from source at configure time",
+          "repository": "https://github.com/jeremy-rifkin/cpptrace.git",
+          "tag": "v0.8.2",
+          "options": {
+            "CPPTRACE_BUILD_TESTING": "OFF",
+            "CPPTRACE_BUILD_TEST_RUNTIME": "OFF"
+          },
+          "post_target": [
+            "if(WIN32)",
+            "  add_custom_command(TARGET {{project_name}} POST_BUILD",
+            "    COMMAND ${CMAKE_COMMAND} -E copy_if_different",
+            "    $<TARGET_FILE:cpptrace::cpptrace>",
+            "    $<TARGET_FILE_DIR:{{project_name}}>",
+            "  )",
+            "endif()"
+          ],
+          "links": [
+            "cpptrace::cpptrace"
+          ]
+        }
+      }
+    },
+    "tinyxml2": {
+      "description": "Small XML parser",
+      "homepage": "https://github.com/leethomason/tinyxml2",
+      "default_strategy": "direct",
+      "strategies": {
+        "direct": {
+          "description": "Compile the cached tinyxml2 source in external/",
+          "copy": [
+            "include",
+            "src"
+          ],
+          "after": [
+            "add_library(tinyxml2 STATIC external/src/tinyxml2.cpp)",
+            "target_include_directories(tinyxml2 PUBLIC ${CMAKE_SOURCE_DIR}/external/include)"
+          ],
+          "links": [
+            "tinyxml2"
+          ]
+        },
+        "fetch": {
+          "description": "Build tinyxml2 from source at configure time",
+          "repository": "https://github.com/leethomason/tinyxml2.git",
+          "tag": "v10.0.0",
+          "links": [
+            "tinyxml2"
+          ]
+        },
+        "local": {
+          "description": "Use an installed tinyxml2 package with find_package(tinyxml2)",
+          "packages": {
+            "linux": [
+              "apt:libtinyxml2-dev",
+              "dnf:tinyxml2-devel",
+              "pacman:tinyxml2",
+              "apk:tinyxml2-dev"
+            ],
+            "darwin": [
+              "brew:tinyxml2"
+            ],
+            "windows": [
+              "vcpkg:tinyxml2",
+              "msys2:tinyxml2"
+            ]
+          },
+          "find": [
+            "find_package(tinyxml2 REQUIRED)"
+          ],
+          "links": [
+            "tinyxml2"
+          ]
+        }
+      }
+    },
+    "assimp": {
+      "description": "Asset import library (GLTF-focused by default)",
+      "homepage": "https://github.com/assimp/assimp",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Build a minimal Assimp at configure time",
+          "repository": "https://github.com/assimp/assimp.git",
+          "tag": "v5.4.3",
+          "options": {
+            "ASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT": "OFF",
+            "ASSIMP_BUILD_GLTF_IMPORTER": "ON",
+            "ASSIMP_NO_EXPORT": "ON",
+            "ASSIMP_BUILD_ASSIMP_TOOLS": "OFF",
+            "ASSIMP_BUILD_TESTS": "OFF",
+            "ASSIMP_BUILD_FBX_IMPORTER": "OFF",
+            "ASSIMP_BUILD_OBJ_IMPORTER": "OFF"
+          },
+          "after": [
+            "target_compile_options(assimp PRIVATE -w)"
+          ],
+          "links": [
+            "assimp"
+          ]
+        },
+        "local": {
+          "description": "Use an installed Assimp package with find_package(assimp)",
+          "packages": {
+            "linux": [
+              "apt:libassimp-dev",
+              "dnf:assimp-devel",
+              "pacman:assimp",
+              "apk:assimp-dev"
+            ],
+            "darwin": [
+              "brew:assimp"
+            ],
+            "windows": [
+              "vcpkg:assimp",
+              "msys2:assimp"
+            ]
+          },
+          "find": [
+            "find_package(assimp REQUIRED)"
+          ],
+          "links": [
+            "assimp::assimp"
+          ]
+        }
+      }
+    },
+    "lua": {
+      "description": "Lightweight embedded scripting language",
+      "homepage": "https://www.lua.org/",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Download and compile the Lua source release at configure time",
+          "url": "https://www.lua.org/ftp/lua-{{tag}}.tar.gz",
+          "tag": "5.4.7",
+          "after": [
+            "file(GLOB {{name}}_SOURCES ${{{name}}_SOURCE_DIR}/src/*.c)",
+            "add_library({{name}} STATIC ${{{name}}_SOURCES})",
+            "target_include_directories({{name}} PUBLIC ${{{name}}_SOURCE_DIR}/src)"
+          ],
+          "links": [
+            "lua"
+          ]
+        },
+        "local": {
+          "description": "Use an installed Lua package with find_package(Lua)",
+          "packages": {
+            "linux": [
+              "apt:liblua5.4-dev",
+              "dnf:lua-devel",
+              "pacman:lua",
+              "apk:lua-dev"
+            ],
+            "darwin": [
+              "brew:lua"
+            ],
+            "windows": [
+              "vcpkg:lua",
+              "msys2:lua"
+            ]
+          },
+          "find": [
+            "find_package(Lua REQUIRED)",
+            "add_library(lua INTERFACE)",
+            "target_include_directories(lua INTERFACE ${LUA_INCLUDE_DIR})",
+            "target_link_libraries(lua INTERFACE ${LUA_LIBRARIES})"
+          ],
+          "links": [
+            "lua"
+          ]
+        }
+      }
+    },
+    "glad": {
+      "description": "OpenGL function loader (cached generated sources)",
+      "homepage": "https://github.com/Dav1dde/glad",
+      "default_strategy": "direct",
+      "strategies": {
+        "direct": {
+          "description": "Compile the cached glad source in external/",
+          "copy": [
+            "include",
+            "src"
+          ],
+          "after": [
+            "add_library(glad STATIC external/src/glad.c)",
+            "target_include_directories(glad PUBLIC ${CMAKE_SOURCE_DIR}/external/include)"
+          ],
+          "links": [
+            "glad"
+          ]
+        }
+      }
+    },
+    "stb_image": {
+      "description": "Header-only image loading (stb)",
+      "homepage": "https://github.com/nothings/stb",
+      "default_strategy": "direct",
+      "strategies": {
+        "direct": {
+          "description": "Copy the cached header into external/include",
+          "copy": [
+            "include"
+          ]
+        }
+      }
+    },
+    "stb_image_write": {
+      "description": "Header-only image writing (stb)",
+      "homepage": "https://github.com/nothings/stb",
+      "default_strategy": "direct",
+      "strategies": {
+        "direct": {
+          "description": "Copy the cached header into external/include",
+          "copy": [
+            "include"
+          ]
+        }
+      }
+    },
+    "FastNoiseLite": {
+      "description": "Header-only noise generation",
+      "homepage": "https://github.com/Auburn/FastNoiseLite",
+      "default_strategy": "direct",
+      "strategies": {
+        "direct": {
+          "description": "Copy the cached header into external/include",
+          "copy": [
+            "include"
+          ]
+        }
+      }
+    },
+    "raylib": {
+      "description": "Simple library for games and graphics",
+      "homepage": "https://www.raylib.com/",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Build raylib from source at configure time",
+          "repository": "https://github.com/raysan5/raylib.git",
+          "tag": "5.5",
+          "options": {
+            "BUILD_EXAMPLES": "OFF",
+            "BUILD_GAMES": "OFF"
+          },
+          "links": [
+            "raylib"
+          ]
+        },
+        "local": {
+          "description": "Use an installed raylib package with find_package(raylib)",
+          "packages": {
+            "linux": [
+              "apt:libraylib-dev",
+              "dnf:raylib-devel",
+              "pacman:raylib",
+              "apk:raylib-dev"
+            ],
+            "darwin": [
+              "brew:raylib"
+            ],
+            "windows": [
+              "vcpkg:raylib",
+              "msys2:raylib"
+            ]
+          },
+          "find": [
+            "find_package(raylib REQUIRED)"
+          ],
+          "links": [
+            "raylib"
+          ]
+        }
+      },
+      "main_templates": true
+    },
+    "raygui": {
+      "description": "Immediate-mode GUI for raylib",
+      "homepage": "https://github.com/raysan5/raygui",
+      "default_strategy": "fetch",
+      "requires": [
+        "raylib"
+      ],
+      "strategies": {
+        "fetch": {
+          "description": "Download raygui and add its CMake project",
+          "tag": "4.0",
+          "cmake": [
+            "set(BUILD_RAYGUI_EXAMPLES OFF CACHE BOOL \"\" FORCE)",
+            "FetchContent_Declare({{name}}",
+            "  GIT_REPOSITORY https://github.com/raysan5/raygui.git",
+            "  GIT_TAG        {{tag}}",
+            "  GIT_SHALLOW    TRUE",
+            "  GIT_PROGRESS   TRUE",
+            ")",
+            "FetchContent_GetProperties({{name}})",
+            "if(NOT {{name}}_POPULATED)",
+            "  FetchContent_Populate({{name}})",
+            "  add_subdirectory(${{{name}}_SOURCE_DIR}/projects/CMake {{name}})",
+            "  target_compile_options({{name}} INTERFACE -w)",
+            "endif()"
+          ],
+          "links": [
+            "raygui"
+          ]
+        }
+      }
+    },
+    "fmt": {
+      "description": "Modern formatting library",
+      "homepage": "https://github.com/fmtlib/fmt",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Build fmt from source at configure time",
+          "repository": "https://github.com/fmtlib/fmt.git",
+          "tag": "11.1.2",
+          "options": {
+            "FMT_TEST": "OFF",
+            "FMT_DOC": "OFF"
+          },
+          "links": [
+            "fmt::fmt"
+          ]
+        },
+        "local": {
+          "description": "Use an installed fmt package with find_package(fmt)",
+          "packages": {
+            "linux": [
+              "apt:libfmt-dev",
+              "dnf:fmt-devel",
+              "pacman:fmt",
+              "apk:fmt-dev"
+            ],
+            "darwin": [
+              "brew:fmt"
+            ],
+            "windows": [
+              "vcpkg:fmt",
+              "msys2:fmt"
+            ]
+          },
+          "find": [
+            "find_package(fmt REQUIRED)"
+          ],
+          "links": [
+            "fmt::fmt"
+          ]
+        }
+      }
+    },
+    "LDtkLoader": {
+      "description": "Loader for LDtk level files",
+      "homepage": "https://github.com/Madour/LDtkLoader",
+      "default_strategy": "fetch",
+      "strategies": {
+        "fetch": {
+          "description": "Build LDtkLoader from source at configure time",
+          "repository": "https://github.com/Madour/LDtkLoader.git",
+          "tag": "1.5.3.1",
+          "links": [
+            "LDtkLoader::LDtkLoader"
+          ]
+        }
+      }
+    },
+    "opengl": {
+      "description": "System OpenGL libraries",
+      "homepage": "https://www.opengl.org/",
+      "default_strategy": "local",
+      "strategies": {
+        "local": {
+          "description": "Find the platform OpenGL libraries with find_package(OpenGL)",
+          "note": "On Windows and macOS OpenGL ships with the platform SDK; no package is needed.",
+          "packages": {
+            "linux": [
+              "apt:libgl-dev",
+              "dnf:mesa-libGL-devel",
+              "pacman:mesa",
+              "apk:mesa-gl-dev"
+            ]
+          },
+          "find": [
+            "find_package(OpenGL REQUIRED)"
+          ],
+          "links": [
+            "OpenGL::GL"
+          ]
+        }
+      }
+    },
+    "opencl": {
+      "description": "OpenCL headers and loader for cross-vendor GPU compute",
+      "homepage": "https://www.khronos.org/opencl/",
+      "default_strategy": "local",
+      "strategies": {
+        "local": {
+          "description": "Use the system OpenCL SDK and ICD loader",
+          "note": "The OpenCL development package provides headers and the loader. A vendor OpenCL runtime/driver must also be installed to use a GPU.",
+          "packages": {
+            "linux": [
+              "apt:ocl-icd-opencl-dev",
+              "dnf:ocl-icd-devel",
+              "pacman:ocl-icd",
+              "apk:ocl-icd-dev"
+            ]
+          },
+          "find": [
+            "find_package(OpenCL REQUIRED)"
+          ],
+          "links": [
+            "OpenCL::OpenCL"
+          ]
+        }
+      }
+    }
+  }
+}

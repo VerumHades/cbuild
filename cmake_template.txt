@@ -1,41 +1,33 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.14)
 
-# Project name and version
-project({project_name} VERSION {version_major}.{version_minor} LANGUAGES C CXX)
+project({{project_name}} VERSION {{version_major}}.{{version_minor}} LANGUAGES C CXX)
 
-set(CMAKE_C_STANDARD 11)
-# Specify the C++ standard
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED True)
+set(CMAKE_C_STANDARD {{c_standard}})
+set(CMAKE_CXX_STANDARD {{cxx_standard}})
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include(FetchContent)
-# Utility function to fetch and silence warnings
-function(add_git_dependency libName gitURL gitTag)
-    FetchContent_Declare(${{libName}}
-        GIT_REPOSITORY ${{gitURL}}
-        GIT_TAG        ${{gitTag}}
-        GIT_SHALLOW    TRUE
-        GIT_PROGRESS   TRUE
-    )
-    FetchContent_MakeAvailable(${{libName}})
-    target_compile_options(${{libName}} PRIVATE -w)
-endfunction()
+{{fetch_include}}
 
-include_directories(${{CMAKE_SOURCE_DIR}}/include)
-include_directories(${{CMAKE_SOURCE_DIR}}/external/include)
+include_directories(${CMAKE_SOURCE_DIR}/include)
+include_directories(${CMAKE_SOURCE_DIR}/external/include)
 
-# Source files
-file(GLOB_RECURSE PROJECT_SOURCES
-  ${{CMAKE_SOURCE_DIR}}/src/*.cpp
-  ${{CMAKE_SOURCE_DIR}}/src/*.c
-  ${{CMAKE_SOURCE_DIR}}/external/src/*.cpp
-  ${{CMAKE_SOURCE_DIR}}/external/src/*.c
+file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS
+  ${CMAKE_SOURCE_DIR}/src/*.cpp
+  ${CMAKE_SOURCE_DIR}/src/*.c
+  ${CMAKE_SOURCE_DIR}/external/src/*.cpp
+  ${CMAKE_SOURCE_DIR}/external/src/*.c
 )
 
+{{libraries}}
 
-{libraries}
-# Create executable
-add_executable({executable_name} ${{PROJECT_SOURCES}})
+add_executable({{executable_name}} ${PROJECT_SOURCES})
 
-{library_links}
-target_compile_options({executable_name} PRIVATE -Wall)
+{{post_target}}
+
+{{library_links}}
+
+if(MSVC)
+  target_compile_options({{executable_name}} PRIVATE /W4)
+else()
+  target_compile_options({{executable_name}} PRIVATE -Wall)
+endif()
